@@ -1,0 +1,25 @@
+# BRACS nucleus-to-cytoplasm ratio (N:C) analysis config
+
+# Input (from roi_preprocess)
+pred_index_parquet: /home/cheeng/remote_Reconstruction/Result/BRACS/roi_preprocess_tiles1000_v1/meta/model_pred_elc_irg/<RUN_ID>/pred_index_all.parquet
+
+# Output
+out_root: /home/cheeng/remote_Reconstruction/Result/BRACS/analysis_ncr_v1
+
+# Parallelism
+num_workers: 32
+num_shards: 32
+
+# Geometry (must match training assumptions)
+directions_2d: 36
+diag_eps: 1.0e-3
+
+# N:C definition
+# - strict: V_nuc / (V_cell - V_nuc)
+# - eta:    V_nuc / V_cell
+ncr_definition: strict
+drop_degenerate: true
+
+# Filter
+min_nodes: 1
+

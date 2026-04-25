@@ -1,0 +1,8 @@
+build_graph_windows:
+  out_root: /export/home/bs2021/haocheng/3DReconstruction/Result/BRACS/stability_overlap_v1
+  graph_k: 8
+  directions_2d: 36
+  # IMPORTANT: keep fixed to training normalization reference
+  ref_patch_size: 1000.0
+  overwrite: false
+

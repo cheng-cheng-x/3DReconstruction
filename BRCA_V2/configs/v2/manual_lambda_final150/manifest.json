@@ -1,0 +1,152 @@
+{
+  "base_yaml": "/export/home/bs2021/haocheng/3DReconstruction/Code/BRCA_V2/configs/v2/brca_elc_iso_radius_grow_4000p100ep_zspread_equal.yaml",
+  "group_run_id": "brca_elc_irg150_bundle_20260420",
+  "group_subdir": "manual_lambda_final150_rerun",
+  "visualizations_summary_dir": "manual_lambda_final150_rerun/Visualizations_NucleusCell_Summary",
+  "variants": [
+    {
+      "variant_id": "v01_v01_optref",
+      "run_id": "brca_elc_irg150_bundle_20260420",
+      "workspace": "manual_lambda_final150_rerun/train_runs/v01_v01_optref",
+      "config": "brca_elc_irg150_bundle_20260420_v01_v01_optref.yaml",
+      "description": "Optuna-style float reference (first row)",
+      "loss": {
+        "lambda_contain3d": 1.0,
+        "lambda_ncr": 0.008179499475211672,
+        "lambda_iso": 0.23197848933532905,
+        "lambda_grow": 0.13302916082178512,
+        "lambda_sep": 0.007476312062252299,
+        "lambda_shift": 0.0028016351587162596,
+        "lambda_zrange": 0.002621087878265439,
+        "lambda_zspread": 0.05756757051853189,
+        "lambda_layer": 0.01256277350380703
+      }
+    },
+    {
+      "variant_id": "v02_v02",
+      "run_id": "brca_elc_irg150_bundle_20260420",
+      "workspace": "manual_lambda_final150_rerun/train_runs/v02_v02",
+      "config": "brca_elc_irg150_bundle_20260420_v02_v02.yaml",
+      "description": "Table row 2",
+      "loss": {
+        "lambda_contain3d": 1.0,
+        "lambda_ncr": 0.039126911,
+        "lambda_iso": 0.364207387,
+        "lambda_grow": 0.442239444,
+        "lambda_sep": 0.023027311,
+        "lambda_shift": 1.13e-05,
+        "lambda_zrange": 0.002057439,
+        "lambda_zspread": 0.079695984,
+        "lambda_layer": 0.008139357
+      }
+    },
+    {
+      "variant_id": "v03_v03",
+      "run_id": "brca_elc_irg150_bundle_20260420",
+      "workspace": "manual_lambda_final150_rerun/train_runs/v03_v03",
+      "config": "brca_elc_irg150_bundle_20260420_v03_v03.yaml",
+      "description": "Table row 3",
+      "loss": {
+        "lambda_contain3d": 1.0,
+        "lambda_ncr": 0.032630699,
+        "lambda_iso": 0.186881935,
+        "lambda_grow": 0.15194254,
+        "lambda_sep": 0.212586964,
+        "lambda_shift": 5.4e-05,
+        "lambda_zrange": 0.002223109,
+        "lambda_zspread": 0.086122509,
+        "lambda_layer": 0.149473484
+      }
+    },
+    {
+      "variant_id": "v04_v04_round",
+      "run_id": "brca_elc_irg150_bundle_20260420",
+      "workspace": "manual_lambda_final150_rerun/train_runs/v04_v04_round",
+      "config": "brca_elc_irg150_bundle_20260420_v04_v04_round.yaml",
+      "description": "Rounded grid row",
+      "loss": {
+        "lambda_contain3d": 1.0,
+        "lambda_ncr": 0.01,
+        "lambda_iso": 0.25,
+        "lambda_grow": 0.15,
+        "lambda_sep": 0.2,
+        "lambda_shift": 0.002,
+        "lambda_zrange": 0.002,
+        "lambda_zspread": 0.05,
+        "lambda_layer": 0.01
+      }
+    },
+    {
+      "variant_id": "v05_v05_rel48",
+      "run_id": "brca_elc_irg150_bundle_20260420",
+      "workspace": "manual_lambda_final150_rerun/train_runs/v05_v05_rel48",
+      "config": "brca_elc_irg150_bundle_20260420_v05_v05_rel48.yaml",
+      "description": "Trial-48 style large aux (as pasted)",
+      "loss": {
+        "lambda_contain3d": 1.0,
+        "lambda_ncr": 0.395440313,
+        "lambda_iso": 12.7601525,
+        "lambda_grow": 6.009417051,
+        "lambda_sep": 0.191618609,
+        "lambda_shift": 0.001209318,
+        "lambda_zrange": 0.613602769,
+        "lambda_zspread": 0.504230763,
+        "lambda_layer": 4.417378435
+      }
+    },
+    {
+      "variant_id": "v06_v06",
+      "run_id": "brca_elc_irg150_bundle_20260420",
+      "workspace": "manual_lambda_final150_rerun/train_runs/v06_v06",
+      "config": "brca_elc_irg150_bundle_20260420_v06_v06.yaml",
+      "description": "Table row 6",
+      "loss": {
+        "lambda_contain3d": 1.0,
+        "lambda_ncr": 0.026186008,
+        "lambda_iso": 4.004012479,
+        "lambda_grow": 4.144207356,
+        "lambda_sep": 0.072327328,
+        "lambda_shift": 0.000110476,
+        "lambda_zrange": 0.008335224,
+        "lambda_zspread": 0.019205715,
+        "lambda_layer": 0.378602998
+      }
+    },
+    {
+      "variant_id": "v07_v07",
+      "run_id": "brca_elc_irg150_bundle_20260420",
+      "workspace": "manual_lambda_final150_rerun/train_runs/v07_v07",
+      "config": "brca_elc_irg150_bundle_20260420_v07_v07.yaml",
+      "description": "Table row 7",
+      "loss": {
+        "lambda_contain3d": 1.0,
+        "lambda_ncr": 0.073568514,
+        "lambda_iso": 0.023587789,
+        "lambda_grow": 0.611808715,
+        "lambda_sep": 0.028763037,
+        "lambda_shift": 0.000151612,
+        "lambda_zrange": 0.027140663,
+        "lambda_zspread": 0.015319909,
+        "lambda_layer": 1.444553582
+      }
+    },
+    {
+      "variant_id": "v08_v08_hi",
+      "run_id": "brca_elc_irg150_bundle_20260420",
+      "workspace": "manual_lambda_final150_rerun/train_runs/v08_v08_hi",
+      "config": "brca_elc_irg150_bundle_20260420_v08_v08_hi.yaml",
+      "description": "High iso/grow row",
+      "loss": {
+        "lambda_contain3d": 1.0,
+        "lambda_ncr": 0.1,
+        "lambda_iso": 4.0,
+        "lambda_grow": 4.0,
+        "lambda_sep": 0.1,
+        "lambda_shift": 0.001,
+        "lambda_zrange": 0.01,
+        "lambda_zspread": 0.5,
+        "lambda_layer": 1.0
+      }
+    }
+  ]
+}

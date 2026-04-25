@@ -1,0 +1,11 @@
+# BRACS tile-level model prediction (raw heads) for elc_iso_radius_grow.
+#
+# This config is for producing a **single** pred_index_all.parquet that covers
+# train/val/test after the build_graph_tiles index fix (split info for skipped).
+model_pred_elc_irg:
+  out_root: /export/home/bs2021/haocheng/3DReconstruction/Result/BRACS/roi_preprocess_tiles1000_v1
+  index_parquet: /export/home/bs2021/haocheng/3DReconstruction/Result/BRACS/roi_preprocess_tiles1000_v1/meta/build_graph_tiles/graph_tiles_fixsplit_20260422_1625/roi_index_all.parquet
+  ckpt: /export/home/bs2021/haocheng/3DReconstruction/Result/BRCA_V2/BRCA/brca_elc_irg150_twostep_vopt_20260421/manual_twostep_voptref_20260421_lr0p01/phase2_lr1e3_isoHalf_parallel/train/Ellipsoid_Layer_Continuation_IsoRadiusGrow/Checkpoints/elc_iso_radius_grow_best.pt
+  overwrite: false
+  min_nodes: 2
+

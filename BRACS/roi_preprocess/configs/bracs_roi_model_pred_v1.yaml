@@ -1,0 +1,16 @@
+# BRACS tile-level model prediction (raw heads) for elc_iso_radius_grow.
+#
+# Input: roi_index_all.parquet produced by merge_graph_index (graph build stage).
+# Output: ModelPredicates/elc_iso_radius_grow/tiles/<split>/<class_dir>/<roi_id>/*_pred.npz
+#
+# Run sharded on 32-34 with 6 GPUs (num_shards=6).
+model_pred_elc_irg:
+  out_root: /export/home/bs2021/haocheng/3DReconstruction/Result/BRACS/roi_preprocess_tiles1000_v1
+  index_parquet: /export/home/bs2021/haocheng/3DReconstruction/Result/BRACS/roi_preprocess_tiles1000_v1/meta/build_graph_tiles/graph_tiles_32_34_20260422_132707/roi_index_all.parquet
+  ckpt: /export/home/bs2021/haocheng/3DReconstruction/Result/BRCA_V2/BRCA/brca_elc_irg150_twostep_vopt_20260421/manual_twostep_voptref_20260421_lr0p01/phase2_lr1e3_isoHalf_parallel/train/Ellipsoid_Layer_Continuation_IsoRadiusGrow/Checkpoints/elc_iso_radius_grow_best.pt
+  overwrite: false
+  # Optional safety filter: skip samples with too few nodes.
+  min_nodes: 2
+  # Log/meta subdir run id; recommended to pass via CLI --log-run-id.
+  # log_run_id: pred_20260422_xxx
+

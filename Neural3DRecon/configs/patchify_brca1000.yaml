@@ -1,0 +1,16 @@
+project_name: Neural3DRecon
+cancer_type: BRCA
+seed: 42
+patch_size: 1000
+
+patchify:
+  source_dir: /export/home/bs2021/haocheng/3DReconstruction/Raw_Data/TCGA_slide/slide/BRCA/images
+  output_root: /export/home/bs2021/haocheng/3DReconstruction/Raw_Data/Neural3DRecon/BRCA_1000
+  patch_size: 1000
+  target_count: 100
+  n_per_slide: 20
+  tissue_threshold: 0.6
+  white_threshold: 0.35
+  thumbnail_max_side: 2048
+  max_trials_per_slide: 600
+  split_ratio_train: 0.8

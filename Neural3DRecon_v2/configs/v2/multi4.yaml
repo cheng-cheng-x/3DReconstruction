@@ -1,0 +1,5 @@
+multi:
+  cancers: [BRCA, LUSC, KICH, LGG]
+  data_root: /export/home/bs2021/haocheng/3DReconstruction/Raw_Data/Neural3DRecon_v2
+  result_root: /export/home/bs2021/haocheng/3DReconstruction/Result/Neural3DRecon_v2
+  output_meta_dir: /export/home/bs2021/haocheng/3DReconstruction/Raw_Data/Neural3DRecon_v2/MULTI4/meta

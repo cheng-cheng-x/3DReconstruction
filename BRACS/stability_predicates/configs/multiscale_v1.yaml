@@ -1,0 +1,37 @@
+# Task: stability multiscale (same-anchor windows at 500/1000/2000)
+
+task_name: stability_multiscale_v1
+seed: 42
+
+# Source organized dataset (read-only)
+organized_root: /export/home/bs2021/haocheng/Data/3DReconstruction/BRACS/Organized_v1
+roi_manifest_csv: meta/roi_manifest.csv
+
+# Output root (ALL generated data goes here)
+out_root: /export/home/bs2021/haocheng/3DReconstruction/Result/BRACS/stability_multiscale_v1
+
+# Sampling budget (patch = one window)
+budget_patches: 1000
+
+# Window sizes (must include 1000)
+sizes: [500, 1000, 2000]
+margin: 50
+
+# Eligibility (must fit the largest size)
+min_w: 2000
+min_h: 2000
+
+# Window tiling / image io
+max_image_pixels: 300000000
+png_compress_level: 1
+
+# Cellpose
+cellpose:
+  use_gpu: true
+  model_type: nuclei
+  pretrained_model: null
+  diameter: null
+  channels: [0, 0]
+  num_workers: 8
+  overwrite: false
+

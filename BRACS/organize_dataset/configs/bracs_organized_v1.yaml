@@ -1,0 +1,76 @@
+project_name: BRACS
+dataset_version: v1
+seed: 42
+
+# Original BRACS roots (read-only)
+source:
+  wsi_root: /export/home/bs2021/haocheng/Data/3DReconstruction/BRACS/histoimage.na.icar.cnr.it/BRACS_WSI
+  roi_root: /export/home/bs2021/haocheng/Data/3DReconstruction/BRACS/histoimage.na.icar.cnr.it/BRACS_RoI/latest_version
+
+# Output (this is a "derived raw dataset": symlinks to original .svs/.png + physical
+# RoI tiles. It sits under Data/ alongside the original BRACS tree, NOT under Result/.)
+output_root: /export/home/bs2021/haocheng/Data/3DReconstruction/BRACS/Organized_v1
+
+# RoI tiling: cut every routed RoI into 1000x1000 physical PNG tiles so that downstream
+# Cellpose + graph building is uniform and the edge_feat normalisation constant 1000
+# matches the training domain exactly.
+tile:
+  tile_size: 1000
+  # Tissue foreground threshold: tile is kept only if (1 - white_ratio) >= this.
+  # Lenient default because RoIs are already pathologist-selected regions of interest.
+  tissue_threshold: 0.3
+  # Pixel >= this on all three RGB channels counts as "white/background".
+  white_cutoff: 220
+  # When pad is needed (dim < tile_size), fill with this RGB value.
+  pad_value: 255
+  # PIL MAX_IMAGE_PIXELS override (disable decompression-bomb cap). RoIs legitimately
+  # reach ~170 MP, which exceeds the PIL default.
+  max_image_pixels: 300000000
+  # Parallel worker pool for tiling (CPU-bound, IO-heavy). 32_lulab has 24 cores.
+  num_workers: 16
+
+# Strict non-overlap, top-left anchored, no filtering. Writes to
+# <output_root>/<patches_dirname>. Used by tile_roi_strict.py.
+tile_strict:
+  tile_size: 1000
+  pad_value: 255
+  max_image_pixels: 300000000
+  num_workers: 16
+  patches_dirname: RoI_patches_1000_strict
+
+wsi:
+  # Whether to include the official (incomplete) val as a record (written to val_official_incomplete.csv; no symlink).
+  record_official_val: true
+  # Stratified split of official train into new train + new val.
+  val_ratio: 0.15
+  min_val_per_type: 2
+  # Extensions to recognise as WSI files.
+  extensions: [".svs"]
+
+roi:
+  extensions: [".png"]
+  read_image_size: true        # read (H, W) via PIL header for manifest
+  # Assignment rule: new RoI split is driven by new WSI split of the parent WSI.
+  # - parent WSI in new {train,val,test} -> corresponding new RoI split
+  # - parent WSI in official WSI val (discarded, incomplete) -> RoI discarded (recorded)
+  # - parent WSI not found in local WSI tree (orphan) -> RoI discarded (recorded)
+  wsi_id_regex: "^(BRACS_[^_]+)_"
+
+label7:
+  N: 0
+  PB: 1
+  UDH: 2
+  FEA: 3
+  ADH: 4
+  DCIS: 5
+  IC: 6
+
+# 3-group mapping (BT/AT/MT).
+label3:
+  N: BT
+  PB: BT
+  UDH: BT
+  FEA: AT
+  ADH: AT
+  DCIS: MT
+  IC: MT

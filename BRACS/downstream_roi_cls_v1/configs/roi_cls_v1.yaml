@@ -1,0 +1,80 @@
+# BRACS RoI classification: 2D vs 3D predicate features (v1)
+
+ncr_parquet: /home/cheeng/remote_Reconstruction/Result/BRACS/analysis_ncr_v1/tables/ncr_all.parquet
+
+# Same convention as analysis_ncr: auto-pick newest run if <RUN_ID> present
+pred_index_parquet: /home/cheeng/remote_Reconstruction/Result/BRACS/roi_preprocess_tiles1000_v1/meta/model_pred_elc_irg/<RUN_ID>/pred_index_all.parquet
+
+out_root: /home/cheeng/remote_Reconstruction/Result/BRACS/downstream_roi_cls_v1_dimctrl
+
+directions_2d: 36
+# Must match analysis_ncr/configs/ncr_v1.yaml for consistent Q reconstruction.
+diag_eps: 1.0e-3
+num_workers: 32
+
+# Dimension-matched dummy features: F2D ⊕ (random linear projection to dim F3D)
+dim_control:
+  enable: true
+  method: random_linear
+  rp_seed: 0
+
+# RoI = first three segments of patch_id: split / class_dir / roi_id
+label_7_order: [N, PB, UDH, FEA, ADH, DCIS, IC]
+label_3_order: [Benign, Atypical, Malignant]
+
+lr:
+  C_grid: [0.001, 0.003, 0.01, 0.1, 1.0, 10.0]
+  max_iter: 4000
+
+linsvm:
+  C_grid: [0.01, 0.1, 1.0, 10.0]
+  max_iter: 5000
+
+rbfsvm:
+  C_grid: [0.5, 1.0, 5.0]
+  gamma_grid: [scale, 0.01]
+  enable_features: [f2d, f3d, all]
+
+knn:
+  k_grid: [5, 15, 31]
+
+rf:
+  n_estimators: 500
+  max_depth_grid: [null, 16]
+
+hgbdt:
+  learning_rate_grid: [0.05, 0.1]
+  max_depth_grid: [null, 6]
+  max_iter: 500
+  early_stopping: true
+
+mlp:
+  hidden: [64, 32]
+  dropout: 0.3
+  lr: 0.001
+  weight_decay: 0.0001
+  max_epochs: 30
+  batch_size: 4096
+  patience: 5
+
+models:
+  enabled: [lr, linsvm, rbfsvm, knn, rf, hgbdt, mlp]
+  include_gbdt: false
+  include_mlp: true
+  include_sanity_nc_ratio: true
+
+eval:
+  permutation_importance:
+    models: [lr, rf, hgbdt, mlp]
+    n_repeats: 20
+    n_jobs: 8
+    feature: all
+  significance:
+    models: [lr, linsvm, rbfsvm, knn, rf, hgbdt, mlp]
+    n_bootstrap: 1000
+    compare_pairs:
+      - [all, f2d]
+      - [all, f2d_dummy]
+      - [f2d_dummy, f2d]
+
+seeds: [0]

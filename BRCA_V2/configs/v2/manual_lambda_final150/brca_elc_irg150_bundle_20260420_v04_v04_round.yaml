@@ -1,0 +1,919 @@
+project_name: BRCA_V2
+cancer_type: BRCA
+seed: 42
+patch_size: 1000
+patchify:
+  source_dir: /export/home/bs2021/haocheng/Data/3DReconstruction/Raw_Data/TCGA_slide/slide/BRCA
+  output_root: /export/home/bs2021/haocheng/Data/3DReconstruction/Raw_Data/Neural3DRecon_v2/BRCA_SVSALL_L0_20x1000
+  patch_size: 1000
+  target_slides: 1132
+  n_per_slide: 20
+  svs_level: 0
+  tissue_threshold: 0.6
+  white_threshold: 0.35
+  thumbnail_max_side: 2048
+  max_trials_per_slide: 600
+  split_ratio_train: 0.8
+manifest_path: /export/home/bs2021/haocheng/Data/3DReconstruction/TCGA/BRCA_Ellipsoid_LC/meta/patch_manifest.csv
+segmentation:
+  backend: cellpose
+  allow_fallback: false
+  gpu: true
+  num_workers: 4
+  diameter: null
+  pretrained_model: cpsam
+  postperf:
+    mode: parquet_npy_fast
+    flow_dtype: float16
+    keep_flows: true
+    keep_styles: false
+    compressor: lz4
+    clevel: 1
+    queue_size: 16
+    post_workers: 2
+output_root: /export/home/bs2021/haocheng/3DReconstruction/Result/BRCA_V2
+starconvex:
+  directions_2d: 36
+  directions_3d: 162
+  graph_k: 8
+  model:
+    hidden_dim: 64
+    layers: 3
+    dropout: 0.1
+    z_max: 60.0
+    r_min: 0.5
+    dir_knn: 6
+  loss:
+    lambda_contain: 1.0
+    lambda_margin: 1.0
+    lambda_pair: 1.0
+    lambda_smooth: 0.01
+    lambda_shift: 0.001
+    lambda_ncr: 0.15
+    tau_in: 1.0
+    tau_out: 8.0
+    tau_min: 0.2
+    tau_max: 3.0
+    ncr_min: 0.3
+    ncr_max: 0.6
+    lambda_ncr_high: 1.2
+    lambda_loose: 1.0
+    lambda_far: 1.0
+    pair_test_dirs: 48
+    pair_max_pairs: 1024
+  train:
+    batch_size: 16
+    epochs_smoke: 20
+    epochs_full: 60
+    lr: 0.001
+    num_workers: 8
+    pin_memory: true
+    prefetch_factor: 4
+    eval_num_workers: 0
+    eval_pin_memory: false
+    max_patches_per_epoch: 0
+  data:
+    smoke_patches: 200
+    cache_dir: StarConvex/Data
+    reuse_if_exists: true
+  visualization:
+    limit: 20
+    surface_opacity: 0.68
+    include_plotlyjs: cdn
+    max_cells_per_patch: 0
+    surface_smooth_iters: 4
+    surface_smooth_lambda: 0.45
+ellipsoid:
+  directions_2d: 36
+  graph_k: 8
+  model:
+    hidden_dim: 64
+    layers: 3
+    dropout: 0.1
+    z_max: 60.0
+    diag_eps: 0.001
+    q_eps: 0.0001
+  loss:
+    lambda_contain: 1.0
+    lambda_margin: 1.0
+    lambda_pair: 1.0
+    lambda_smooth: 0.01
+    lambda_shift: 0.001
+    tau_in: 1.0
+    tau_out: 8.0
+    tau_min: 0.2
+    tau_max: 3.0
+    lambda_loose: 1.0
+    lambda_far: 1.0
+    pair_test_dirs: 48
+    pair_max_pairs: 1024
+  train:
+    batch_size: 16
+    epochs_smoke: 20
+    epochs_full: 60
+    lr: 0.001
+    num_workers: 0
+    max_patches_per_epoch: 0
+  data:
+    smoke_patches: 200
+    reuse_if_exists: true
+  visualization:
+    limit: 20
+    surface_opacity: 0.65
+    include_plotlyjs: cdn
+    directions_3d: 162
+  visualization_nucell:
+    limit: 20
+    include_plotlyjs: cdn
+    cell_opacity: 0.28
+    nucleus_opacity: 0.55
+ellipsoid_zfix:
+  directions_2d: 36
+  graph_k: 8
+  beta: 1.0
+  model:
+    hidden_dim: 64
+    layers: 3
+    dropout: 0.1
+    z_max: 60.0
+    diag_eps: 0.001
+    q_eps: 0.0001
+  contain3d:
+    theta_samples: 72
+    s_samples: 17
+    rho_interp: linear_periodic
+  ncr:
+    eta_min: 0.2
+    eta_max: 0.5
+  pair:
+    test_dirs: 48
+    max_pairs: 1024
+  loss:
+    lambda_contain3d: 1.0
+    lambda_ncr: 0.25
+    lambda_pair: 1.0
+    lambda_shift: 0.001
+    tau_min: 0.2
+    tau_max: 3.0
+    pair_upper_bound: false
+    pair_test_dirs: 48
+    pair_max_pairs: 1024
+  train:
+    batch_size: 16
+    epochs_smoke: 20
+    epochs_full: 60
+    lr: 0.001
+    num_workers: 0
+    max_patches_per_epoch: 0
+  data:
+    smoke_patches: 200
+    reuse_if_exists: true
+    copy_from_ellipsoid_if_exists: true
+  visualization:
+    limit: 20
+    surface_opacity: 0.65
+    include_plotlyjs: cdn
+    directions_3d: 162
+ellipsoid_zfix_split:
+  directions_2d: 36
+  graph_k: 8
+  beta: 1.0
+  model:
+    hidden_dim: 64
+    layers: 3
+    dropout: 0.1
+    z_max: 60.0
+    diag_eps: 0.001
+    q_eps: 0.0001
+  contain3d:
+    theta_samples: 72
+    s_samples: 17
+    rho_interp: linear_periodic
+  ncr:
+    eta_min: 0.2
+    eta_max: 0.5
+  pair:
+    test_dirs: 48
+    max_pairs: 1024
+  loss:
+    lambda_contain3d: 1.0
+    lambda_ncr: 0.25
+    lambda_pair: 1.0
+    lambda_shift: 0.001
+    tau_min: 0.2
+    tau_max: 3.0
+    pair_upper_bound: false
+    pair_test_dirs: 48
+    pair_max_pairs: 1024
+  train:
+    batch_size: 16
+    epochs_smoke: 20
+    epochs_full: 60
+    lr: 0.001
+    num_workers: 8
+    pin_memory: true
+    prefetch_factor: 4
+    max_patches_per_epoch: 0
+  scheduler:
+    factor: 0.5
+    patience: 3
+    threshold: 0.0001
+    min_lr: 1.0e-06
+  early_stopping:
+    patience: 8
+    min_delta: 0.0001
+  data:
+    smoke_patches: 200
+    reuse_if_exists: true
+    copy_from_ellipsoid_if_exists: true
+    split_ratio_train: 0.8
+    split_ratio_val: 0.1
+    split_ratio_test: 0.1
+    split_seed: 42
+  visualization:
+    limit: 20
+    surface_opacity: 0.65
+    include_plotlyjs: cdn
+    directions_3d: 162
+ellipsoid_z0_multihead_nuczsoft:
+  directions_2d: 36
+  graph_k: 8
+  beta: 1.0
+  slice_thickness_um: 45.0
+  um_per_pixel: 0.25
+  z_range:
+    mode: dynamic_from_um
+    z_min: 0.0
+  model:
+    hidden_dim: 64
+    layers: 3
+    dropout: 0.1
+    z_max: 180.0
+    diag_eps: 0.001
+    q_eps: 0.0001
+  contain3d:
+    theta_samples: 72
+    s_samples: 17
+    rho_interp: linear_periodic
+  ncr:
+    eta_min: 0.2
+    eta_max: 0.5
+  pair:
+    test_dirs: 48
+    max_pairs: 1024
+  loss:
+    lambda_contain3d: 1.0
+    lambda_ncr: 0.25
+    lambda_pair: 1.0
+    lambda_shift: 0.001
+    lambda_zrange: 0.1
+    tau_min: 0.2
+    tau_max: 3.0
+    pair_upper_bound: false
+    pair_test_dirs: 48
+    pair_max_pairs: 1024
+  train:
+    batch_size: 16
+    epochs_smoke: 20
+    epochs_full: 60
+    lr: 0.001
+    num_workers: 8
+    pin_memory: true
+    prefetch_factor: 4
+    eval_num_workers: 0
+    eval_pin_memory: false
+    max_patches_per_epoch: 0
+  scheduler:
+    factor: 0.5
+    patience: 3
+    threshold: 0.0001
+    min_lr: 1.0e-06
+  early_stopping:
+    patience: 8
+    min_delta: 0.0001
+  data:
+    smoke_patches: 200
+    reuse_if_exists: true
+    copy_from_ellipsoid_if_exists: true
+    split_ratio_train: 0.8
+    split_ratio_val: 0.1
+    split_ratio_test: 0.1
+    split_seed: 42
+  visualization:
+    limit: 20
+    surface_opacity: 0.65
+    include_plotlyjs: cdn
+    directions_3d: 162
+  visualization_nucell:
+    limit: 20
+    include_plotlyjs: cdn
+    cell_opacity: 0.28
+    nucleus_opacity: 0.55
+ellipsoid_z0_nuczspread:
+  directions_2d: 36
+  graph_k: 8
+  beta: 1.0
+  slice_thickness_um: 45.0
+  um_per_pixel: 0.25
+  z_range:
+    mode: dynamic_from_um
+    z_min: 0.0
+  z_spread:
+    v_min: 0.01
+    min_cells_for_spread: 8
+  model:
+    hidden_dim: 64
+    layers: 3
+    dropout: 0.1
+    z_max: 180.0
+    diag_eps: 0.001
+    q_eps: 0.0001
+  contain3d:
+    theta_samples: 72
+    s_samples: 17
+    rho_interp: linear_periodic
+  ncr:
+    eta_min: 0.2
+    eta_max: 0.5
+  pair:
+    test_dirs: 48
+    max_pairs: 1024
+  loss:
+    lambda_contain3d: 1.0
+    lambda_ncr: 0.25
+    lambda_pair: 1.0
+    lambda_shift: 0.001
+    lambda_zrange: 0.02
+    lambda_zspread: 0.05
+    tau_min: 0.2
+    tau_max: 3.0
+    pair_upper_bound: false
+    pair_test_dirs: 48
+    pair_max_pairs: 1024
+  train:
+    batch_size: 16
+    epochs_smoke: 20
+    epochs_full: 60
+    lr: 0.001
+    num_workers: 8
+    pin_memory: true
+    prefetch_factor: 4
+    eval_num_workers: 0
+    eval_pin_memory: false
+    max_patches_per_epoch: 0
+  scheduler:
+    factor: 0.5
+    patience: 3
+    threshold: 0.0001
+    min_lr: 1.0e-06
+  early_stopping:
+    patience: 8
+    min_delta: 0.0001
+  data:
+    smoke_patches: 200
+    reuse_if_exists: true
+    copy_from_ellipsoid_if_exists: true
+    split_ratio_train: 0.8
+    split_ratio_val: 0.1
+    split_ratio_test: 0.1
+    split_seed: 42
+  visualization:
+    limit: 20
+    surface_opacity: 0.65
+    include_plotlyjs: cdn
+    directions_3d: 162
+  visualization_nucell:
+    limit: 20
+    include_plotlyjs: cdn
+    cell_opacity: 0.28
+    nucleus_opacity: 0.55
+ellipsoid_local_packing:
+  directions_2d: 36
+  graph_k: 8
+  beta: 1.0
+  slice_thickness_um: 45.0
+  um_per_pixel: 0.25
+  z_range:
+    mode: dynamic_from_um
+    z_min: 0.0
+  z_spread:
+    v_min: 0.01
+    min_cells_for_spread: 8
+  model:
+    hidden_dim: 64
+    layers: 3
+    dropout: 0.1
+    z_max: 180.0
+    diag_eps: 0.001
+    q_eps: 0.0001
+  contain3d:
+    theta_samples: 72
+    s_samples: 17
+    rho_interp: linear_periodic
+  ncr:
+    eta_min: 0.2
+    eta_max: 0.5
+  packing:
+    max_pairs: 1024
+    margin_sep: 0.2
+    contact_band_low: 0.2
+    contact_band_high: 1.6
+    contact_below_penalty: false
+  loss:
+    lambda_contain3d: 1.0
+    lambda_ncr: 0.25
+    lambda_sep: 1.0
+    lambda_contact: 0.2
+    lambda_shift: 0.001
+    lambda_zrange: 0.02
+    lambda_zspread: 0.05
+    pair_max_pairs: 1024
+  train:
+    batch_size: 16
+    epochs_smoke: 20
+    epochs_full: 60
+    lr: 0.001
+    num_workers: 8
+    pin_memory: true
+    prefetch_factor: 4
+    eval_num_workers: 0
+    eval_pin_memory: false
+    max_patches_per_epoch: 0
+  scheduler:
+    factor: 0.5
+    patience: 3
+    threshold: 0.0001
+    min_lr: 1.0e-06
+  early_stopping:
+    patience: 8
+    min_delta: 0.0001
+  data:
+    smoke_patches: 200
+    reuse_if_exists: true
+    copy_from_ellipsoid_if_exists: true
+    split_ratio_train: 0.8
+    split_ratio_val: 0.1
+    split_ratio_test: 0.1
+    split_seed: 42
+  visualization:
+    limit: 20
+    surface_opacity: 0.65
+    include_plotlyjs: cdn
+    directions_3d: 162
+  visualization_nucell:
+    limit: 20
+    include_plotlyjs: cdn
+    cell_opacity: 0.28
+    nucleus_opacity: 0.55
+ellipsoid_local_packing_axis:
+  directions_2d: 36
+  graph_k: 8
+  beta: 1.0
+  slice_thickness_um: 45.0
+  um_per_pixel: 0.25
+  z_range:
+    mode: dynamic_from_um
+    z_min: 0.0
+  z_spread:
+    v_min: 0.01
+    min_cells_for_spread: 8
+  model:
+    hidden_dim: 64
+    layers: 3
+    dropout: 0.1
+    z_max: 180.0
+    diag_eps: 0.001
+    q_eps: 0.0001
+  contain3d:
+    theta_samples: 72
+    s_samples: 17
+    rho_interp: linear_periodic
+  ncr:
+    eta_min: 0.2
+    eta_max: 0.5
+  axis_support:
+    q_min: 0.12
+  packing:
+    max_pairs: 1024
+    margin_sep: 0.2
+    contact_band_low: 0.2
+    contact_band_high: 1.6
+    contact_below_penalty: false
+  loss:
+    lambda_contain3d: 1.0
+    lambda_ncr: 0.25
+    lambda_axis: 0.2
+    lambda_sep: 1.0
+    lambda_contact: 0.2
+    lambda_shift: 0.001
+    lambda_zrange: 0.02
+    lambda_zspread: 0.05
+    pair_max_pairs: 1024
+  train:
+    batch_size: 16
+    epochs_smoke: 20
+    epochs_full: 60
+    lr: 0.001
+    num_workers: 8
+    pin_memory: true
+    prefetch_factor: 4
+    eval_num_workers: 0
+    eval_pin_memory: false
+    max_patches_per_epoch: 0
+  scheduler:
+    factor: 0.5
+    patience: 3
+    threshold: 0.0001
+    min_lr: 1.0e-06
+  early_stopping:
+    patience: 8
+    min_delta: 0.0001
+  data:
+    smoke_patches: 200
+    reuse_if_exists: true
+    copy_from_ellipsoid_if_exists: true
+    split_ratio_train: 0.8
+    split_ratio_val: 0.1
+    split_ratio_test: 0.1
+    split_seed: 42
+  visualization:
+    limit: 20
+    surface_opacity: 0.65
+    include_plotlyjs: cdn
+    directions_3d: 162
+  visualization_nucell:
+    limit: 20
+    include_plotlyjs: cdn
+    cell_opacity: 0.28
+    nucleus_opacity: 0.55
+ellipsoid_local_packing_densityz:
+  directions_2d: 36
+  graph_k: 8
+  beta: 1.0
+  slice_thickness_um: 45.0
+  um_per_pixel: 0.25
+  z_range:
+    mode: dynamic_from_um
+    z_min: 0.0
+  z_spread:
+    v_min: 0.01
+    min_cells_for_spread: 8
+  model:
+    hidden_dim: 64
+    layers: 3
+    dropout: 0.1
+    z_max: 180.0
+    diag_eps: 0.001
+    q_eps: 0.0001
+  contain3d:
+    theta_samples: 72
+    s_samples: 17
+    rho_interp: linear_periodic
+  ncr:
+    eta_min: 0.2
+    eta_max: 0.5
+  axis_support:
+    q_min: 0.12
+  packing:
+    max_pairs: 1024
+    margin_sep: 0.2
+    contact_band_low: 0.2
+    contact_band_high: 1.6
+    contact_below_penalty: false
+  densityz:
+    mode: knn_area
+    k: 8
+    eps: 1.0e-06
+    map_alpha: 0.8
+    map_beta: 0.0
+    occ_min: 0.25
+    occ_max: 2.0
+    band_low_ratio: 0.7
+    band_high_ratio: 1.3
+  loss:
+    lambda_contain3d: 1.0
+    lambda_ncr: 0.25
+    lambda_axis: 0.2
+    lambda_sep: 1.0
+    lambda_contact: 0.2
+    lambda_shift: 0.001
+    lambda_zrange: 0.02
+    lambda_zspread: 0.05
+    lambda_densityz: 0.1
+    pair_max_pairs: 1024
+  train:
+    batch_size: 16
+    epochs_smoke: 20
+    epochs_full: 60
+    lr: 0.001
+    num_workers: 8
+    pin_memory: true
+    prefetch_factor: 4
+    eval_num_workers: 0
+    eval_pin_memory: false
+    max_patches_per_epoch: 0
+  scheduler:
+    factor: 0.5
+    patience: 3
+    threshold: 0.0001
+    min_lr: 1.0e-06
+  early_stopping:
+    patience: 8
+    min_delta: 0.0001
+  data:
+    smoke_patches: 200
+    reuse_if_exists: true
+    copy_from_ellipsoid_if_exists: true
+    split_ratio_train: 0.8
+    split_ratio_val: 0.1
+    split_ratio_test: 0.1
+    split_seed: 42
+  visualization:
+    limit: 20
+    surface_opacity: 0.65
+    include_plotlyjs: cdn
+    directions_3d: 162
+  visualization_nucell:
+    limit: 20
+    include_plotlyjs: cdn
+    cell_opacity: 0.28
+    nucleus_opacity: 0.55
+elc_iso_radius_grow:
+  directions_2d: 36
+  graph_k: 8
+  beta: 1.0
+  slice_thickness_um: 45.0
+  um_per_pixel: 0.25
+  z_range:
+    mode: dynamic_from_um
+    z_min: 0.0
+  z_spread:
+    v_min: 0.01
+    min_cells_for_spread: 8
+    tau_z: 60
+    m_base: 2
+    alpha: 6
+  model:
+    hidden_dim: 64
+    layers: 3
+    dropout: 0.1
+    z_max: 180.0
+    diag_eps: 0.001
+    q_eps: 0.0001
+  contain3d:
+    n_surf: 256
+    rho_interp: linear_periodic
+  ncr:
+    eta_min: 0.2
+    eta_max: 0.5
+  iso_pressure:
+    fro_eps: 1.0e-06
+  grow:
+    r_grow: 30.0
+  axis_support:
+    q_min: 0.12
+  packing:
+    max_pairs: 1024
+    margin_sep: 0.2
+    n_surf: 256
+  layer:
+    kappa: 1.0
+    tau: 1.0
+    delta_min: 2.0
+    delta_max: 60.0
+    K_t: 4
+    n_surf: 256
+    norm_eps: 1.0e-06
+  loss:
+    lambda_contain3d: 1.0
+    lambda_ncr: 0.01
+    lambda_iso: 0.25
+    lambda_grow: 0.15
+    lambda_sep: 0.2
+    lambda_shift: 0.002
+    lambda_zrange: 0.002
+    lambda_zspread: 0.05
+    lambda_layer: 0.01
+    pair_max_pairs: 1024
+  train:
+    batch_size: 512
+    epochs_smoke: 20
+    epochs_full: 150
+    lr: 0.001
+    num_workers: 0
+    pin_memory: false
+    prefetch_factor: 2
+    persistent_workers: false
+    eval_num_workers: 0
+    eval_pin_memory: false
+    max_patches_per_epoch: 4000
+    reproducible: true
+    cudnn_deterministic: true
+  scheduler:
+    factor: 0.5
+    patience: 3
+    threshold: 0.0001
+    min_lr: 1.0e-06
+  early_stopping:
+    patience: 12
+    min_delta: 0.001
+  data:
+    smoke_patches: 200
+    reuse_if_exists: true
+    copy_from_ellipsoid_if_exists: true
+    prefer_symlink: true
+    split_ratio_train: 0.8
+    split_ratio_val: 0.1
+    split_ratio_test: 0.1
+    split_seed: 42
+  visualization:
+    limit: 20
+    surface_opacity: 0.65
+    include_plotlyjs: cdn
+    directions_3d: 162
+  visualization_nucell:
+    limit: 20
+    include_plotlyjs: cdn
+    cell_opacity: 0.28
+    nucleus_opacity: 0.55
+  output_workspace: manual_lambda_final150_rerun/train_runs/v04_v04_round
+ellipsoid_local_packing_densityz_optuna:
+  study_name: ellipsoid_local_packing_densityz_optuna
+  seed: 42
+  objective:
+    alpha_sep: 1.0
+    beta_axis: 1.0
+  n_trials: 120
+  timeout_s: null
+  n_jobs: 1
+  epochs_per_trial: 8
+  batch_size: 16
+  lr: 0.001
+  weight_decay: 0.0
+  num_workers: 8
+  pin_memory: true
+  prefetch_factor: 4
+  eval_num_workers: 0
+  eval_pin_memory: false
+  max_patches_per_epoch: 0
+  pruner_startup_trials: 5
+  pruner_warmup_epochs: 3
+  search:
+    lambda_contain3d_min: 0.01
+    lambda_contain3d_max: 2.0
+    lambda_contain3d_log: true
+    lambda_sep_min: 0.01
+    lambda_sep_max: 2.0
+    lambda_sep_log: true
+    lambda_axis_min: 0.01
+    lambda_axis_max: 2.0
+    lambda_axis_log: true
+    lambda_ncr_min: 0.01
+    lambda_ncr_max: 2.0
+    lambda_ncr_log: true
+    lambda_contact_min: 0.01
+    lambda_contact_max: 2.0
+    lambda_contact_log: true
+    lambda_shift_min: 0.01
+    lambda_shift_max: 2.0
+    lambda_shift_log: true
+    lambda_zrange_min: 0.01
+    lambda_zrange_max: 2.0
+    lambda_zrange_log: true
+    lambda_zspread_min: 0.01
+    lambda_zspread_max: 2.0
+    lambda_zspread_log: true
+    lambda_densityz_min: 0.01
+    lambda_densityz_max: 2.0
+    lambda_densityz_log: true
+  diagnostics:
+    flat_q_threshold: 0.12
+  visualization:
+    include_plotlyjs: cdn
+    builtin_only: true
+    export_png: true
+    png_width: 1600
+    png_height: 1000
+    png_scale: 1.0
+ellipsoid_layer_continuation_optuna:
+  study_name: ellipsoid_layer_continuation_optuna_sval
+  experiment_name: sval_contain_iso_sep
+  seed: 42
+  objective:
+    mode: s_val
+    w_contain3d: 1.0
+    w_iso: 500.0
+    w_sep: 10.0
+  top_k_models: 5
+  n_trials: 120
+  timeout_s: null
+  n_jobs: 1
+  epochs_per_trial: 60
+  batch_size: 64
+  lr: 0.001
+  weight_decay: 0.0
+  num_workers: 0
+  pin_memory: false
+  prefetch_factor: 2
+  eval_num_workers: 0
+  eval_pin_memory: false
+  max_patches_per_epoch: 0
+  pruner_startup_trials: 5
+  pruner_warmup_epochs: 3
+  search:
+    lambda_contain3d_min: 0.01
+    lambda_contain3d_max: 2.0
+    lambda_contain3d_log: true
+    lambda_ncr_min: 0.01
+    lambda_ncr_max: 2.0
+    lambda_ncr_log: true
+    lambda_iso_min: 0.01
+    lambda_iso_max: 2.0
+    lambda_iso_log: true
+    lambda_grow_min: 1.0e-05
+    lambda_grow_max: 0.001
+    lambda_grow_log: true
+    lambda_sep_min: 0.01
+    lambda_sep_max: 2.0
+    lambda_sep_log: true
+    lambda_shift_min: 1.0e-05
+    lambda_shift_max: 0.05
+    lambda_shift_log: true
+    lambda_zrange_min: 0.001
+    lambda_zrange_max: 1.0
+    lambda_zrange_log: true
+    lambda_zspread_min: 0.001
+    lambda_zspread_max: 1.0
+    lambda_zspread_log: true
+    lambda_layer_min: 0.01
+    lambda_layer_max: 2.0
+    lambda_layer_log: true
+elc_iso_radius_grow_optuna_target:
+  study_name: elc_iso_radius_grow_optuna_target_sval_zspread_equal_lmdb_isolated
+  experiment_name: sval_target_huber_zspread_equal_lmdb_isolated
+  seed: 42
+  reproducible: true
+  cudnn_deterministic: true
+  tpe_constant_liar: true
+  objective:
+    target_contain3d: 0.001
+    target_iso: 0.1
+    target_sep: 0.05
+    target_zspread: 0.2
+    target_grow: 0.05
+    weight_contain3d: 1.0
+    weight_sep: 0.18
+    weight_iso: 0.18
+    weight_zspread: 0.45
+    weight_grow: 0.18
+  top_k_models: 5
+  n_trials: 120
+  timeout_s: null
+  n_jobs: 1
+  epochs_per_trial: 60
+  batch_size: 512
+  lr: 0.001
+  weight_decay: 0.0
+  num_workers: 4
+  pin_memory: false
+  prefetch_factor: 2
+  eval_num_workers: 4
+  eval_pin_memory: false
+  fixed_train_subset_size: 4000
+  fixed_train_subset_seed: 42
+  max_patches_per_epoch: 0
+  lmdb_store:
+    use: true
+    bundle_name: optuna_fixed4000_seed42
+    path: null
+  visualization:
+    include_plotlyjs: cdn
+    export_png: false
+  pruner_startup_trials: 15
+  pruner_warmup_epochs: 12
+  search:
+    lambda_contain3d_fixed: 1.0
+    lambda_ncr_min: 0.001
+    lambda_ncr_max: 1.0
+    lambda_ncr_log: true
+    lambda_iso_min: 0.01
+    lambda_iso_max: 4.0
+    lambda_iso_log: true
+    lambda_grow_min: 0.01
+    lambda_grow_max: 4.0
+    lambda_grow_log: true
+    lambda_sep_min: 0.001
+    lambda_sep_max: 1.0
+    lambda_sep_log: true
+    lambda_shift_min: 1.0e-05
+    lambda_shift_max: 0.1
+    lambda_shift_log: true
+    lambda_zrange_min: 0.001
+    lambda_zrange_max: 1.0
+    lambda_zrange_log: true
+    lambda_zspread_min: 0.01
+    lambda_zspread_max: 4.0
+    lambda_zspread_log: true
+    lambda_layer_min: 0.001
+    lambda_layer_max: 1.0
+    lambda_layer_log: true

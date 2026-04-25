@@ -1,0 +1,53 @@
+{
+  "base_yaml": "/home/cheeng/remote_Reconstruction/Code/BRCA_V2/configs/v2/brca_elc_iso_radius_grow_4000p100ep_zspread_equal.yaml",
+  "workspace_root": "manual_twostep_voptref_20260421",
+  "shared_lambdas": {
+    "lambda_contain3d": 1.0,
+    "lambda_ncr": 0.008179499475211672,
+    "lambda_iso": 0.23197848933532905,
+    "lambda_sep": 0.007476312062252299,
+    "lambda_shift": 0.0028016351587162596,
+    "lambda_zrange": 0.002621087878265439,
+    "lambda_zspread": 0.05756757051853189,
+    "lambda_layer": 0.01256277350380703
+  },
+  "lambda_grow_phase2": 0.13302916082178512,
+  "phases": [
+    {
+      "phase": "phase1",
+      "config": "phase1_no_grow.yaml",
+      "output_workspace": "manual_twostep_voptref_20260421/phase1/train",
+      "loss": {
+        "lambda_contain3d": 1.0,
+        "lambda_ncr": 0.008179499475211672,
+        "lambda_iso": 0.23197848933532905,
+        "lambda_sep": 0.007476312062252299,
+        "lambda_shift": 0.0028016351587162596,
+        "lambda_zrange": 0.002621087878265439,
+        "lambda_zspread": 0.05756757051853189,
+        "lambda_layer": 0.01256277350380703,
+        "lambda_grow": 0.0,
+        "compute_grow": false,
+        "pair_max_pairs": 1024
+      }
+    },
+    {
+      "phase": "phase2",
+      "config": "phase2_with_grow.yaml",
+      "output_workspace": "manual_twostep_voptref_20260421/phase2/train",
+      "loss": {
+        "lambda_contain3d": 1.0,
+        "lambda_ncr": 0.008179499475211672,
+        "lambda_iso": 0.23197848933532905,
+        "lambda_sep": 0.007476312062252299,
+        "lambda_shift": 0.0028016351587162596,
+        "lambda_zrange": 0.002621087878265439,
+        "lambda_zspread": 0.05756757051853189,
+        "lambda_layer": 0.01256277350380703,
+        "lambda_grow": 0.13302916082178512,
+        "compute_grow": true,
+        "pair_max_pairs": 1024
+      }
+    }
+  ]
+}

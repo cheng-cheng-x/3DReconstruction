@@ -1,0 +1,208 @@
+from __future__ import annotations
+
+import json
+import math
+import time
+from pathlib import Path
+from typing import Any, Dict, List, Tuple
+
+import numpy as np
+import pandas as pd
+
+from .io import ensure_ellipsoid_dirs, has_data_cache, resolve_image_path, resolve_run_root
+
+
+def angles_2d(m: int) -> np.ndarray:
+    m = int(max(8, m))
+    return np.linspace(0.0, 2.0 * math.pi, num=m, endpoint=False, dtype=np.float32)
+
+
+def mask_centers(mask: np.ndarray) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+    labels = mask.reshape(-1).astype(np.int64, copy=False)
+    nz_idx = np.flatnonzero(labels > 0)
+    if nz_idx.size == 0:
+        return (
+            np.zeros((0,), dtype=np.int64),
+            np.zeros((0,), dtype=np.float32),
+            np.zeros((0,), dtype=np.float32),
+        )
+    nz_labels = labels[nz_idx]
+    max_label = int(nz_labels.max())
+    counts = np.bincount(nz_labels, minlength=max_label + 1)
+    valid = np.nonzero(counts[1:] > 0)[0] + 1
+    w = mask.shape[1]
+    ys = (nz_idx // w).astype(np.float64)
+    xs = (nz_idx % w).astype(np.float64)
+    sum_x = np.bincount(nz_labels, weights=xs, minlength=max_label + 1)
+    sum_y = np.bincount(nz_labels, weights=ys, minlength=max_label + 1)
+    cx = (sum_x[valid] / counts[valid]).astype(np.float32)
+    cy = (sum_y[valid] / counts[valid]).astype(np.float32)
+    return valid.astype(np.int64), cx, cy
+
+
+def ray_lengths_for_label(mask: np.ndarray, label_id: int, cx: float, cy: float, ang: np.ndarray) -> np.ndarray:
+    h, w = mask.shape
+    out = np.zeros((ang.shape[0],), dtype=np.float32)
+    max_r = float(math.hypot(h, w))
+    step = 0.5
+    for i, th in enumerate(ang.tolist()):
+        ct = math.cos(float(th))
+        st = math.sin(float(th))
+        r = 0.0
+        last_in = 0.0
+        while r <= max_r:
+            x = cx + r * ct
+            y = cy + r * st
+            xi = int(round(x))
+            yi = int(round(y))
+            if xi < 0 or xi >= w or yi < 0 or yi >= h:
+                break
+            if int(mask[yi, xi]) == int(label_id):
+                last_in = r
+                r += step
+                continue
+            break
+        out[i] = float(last_in)
+    return out
+
+
+def build_knn_edges(xy: np.ndarray, k: int) -> Tuple[np.ndarray, np.ndarray]:
+    n = int(xy.shape[0])
+    if n <= 1:
+        return np.zeros((0,), dtype=np.int64), np.zeros((0,), dtype=np.int64)
+    k_eff = int(max(1, min(k, n - 1)))
+    d = np.sum((xy[:, None, :] - xy[None, :, :]) ** 2, axis=2)
+    np.fill_diagonal(d, np.inf)
+    nn_idx = np.argpartition(d, kth=np.arange(k_eff), axis=1)[:, :k_eff]
+    src = np.repeat(np.arange(n, dtype=np.int64), k_eff)
+    dst = nn_idx.reshape(-1).astype(np.int64, copy=False)
+    return src, dst
+
+
+def run_build_ellipsoid_data(cfg: Dict[str, Any], run_id: str, logger) -> Dict[str, Any]:
+    run_root = resolve_run_root(cfg, run_id)
+    dirs = ensure_ellipsoid_dirs(run_root)
+
+    ecfg = cfg["ellipsoid"]
+    m = int(ecfg["directions_2d"])
+    graph_k = int(ecfg["graph_k"])
+    smoke_n = int(ecfg["data"]["smoke_patches"])
+    reuse_if_exists = bool(ecfg["data"].get("reuse_if_exists", True))
+
+    if reuse_if_exists and has_data_cache(dirs):
+        idx_df = pd.read_parquet(dirs.data / "index.parquet")
+        smoke_df = pd.read_parquet(dirs.data / "index_smoke.parquet")
+        summary = {
+            "run_id": run_id,
+            "run_root": str(run_root),
+            "n_total": int(len(idx_df)),
+            "n_success": int(len(idx_df)),
+            "n_failed": 0,
+            "n_smoke": int(len(smoke_df)),
+            "index_path": str(dirs.data / "index.parquet"),
+            "elapsed_s": 0.0,
+            "skipped_build": True,
+        }
+        (dirs.meta / "build_summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        logger.info("build-ellipsoid-data skipped cache hit")
+        return summary
+
+    manifest = pd.read_csv(Path(str(cfg["manifest_path"])))
+    manifest = manifest.drop_duplicates(subset=["patch_id"]).reset_index(drop=True)
+    masks_root = run_root / "Cellpose" / "masks_npy"
+
+    ang = angles_2d(m)
+    np.save(dirs.root / "angles2d.npy", ang, allow_pickle=False)
+
+    sample_dir = dirs.data / "samples"
+    sample_dir.mkdir(parents=True, exist_ok=True)
+
+    rows: List[Dict[str, Any]] = []
+    fail_rows: List[Dict[str, Any]] = []
+
+    t0 = time.perf_counter()
+    for i, row in manifest.iterrows():
+        patch_id = str(row["patch_id"])
+        try:
+            mask_path = masks_root / f"{patch_id.replace('/', '__')}.npy"
+            if not mask_path.exists():
+                raise FileNotFoundError(f"mask missing: {mask_path}")
+            mask = np.load(mask_path, allow_pickle=False)
+            if mask.ndim != 2:
+                mask = np.squeeze(mask)
+            mask = np.asarray(mask, dtype=np.int32)
+
+            labels, cx, cy = mask_centers(mask)
+            if labels.size == 0:
+                raise RuntimeError("no foreground labels")
+            rho = np.stack(
+                [ray_lengths_for_label(mask=mask, label_id=int(lab), cx=float(x), cy=float(y), ang=ang) for lab, x, y in zip(labels, cx, cy)],
+                axis=0,
+            ).astype(np.float32)
+            xy = np.stack([cx, cy], axis=1).astype(np.float32)
+            src, dst = build_knn_edges(xy=xy, k=graph_k)
+            patch_size = float(row.get("patch_size", cfg.get("patch_size", 1000)))
+            dx = (xy[dst, 0] - xy[src, 0]) / max(patch_size, 1.0)
+            dy = (xy[dst, 1] - xy[src, 1]) / max(patch_size, 1.0)
+            dist = np.sqrt(dx * dx + dy * dy).astype(np.float32)
+            edge_feat = np.stack([dx.astype(np.float32), dy.astype(np.float32), dist], axis=1)
+            areas = np.array([np.sum(mask == int(lab)) for lab in labels], dtype=np.float32)
+
+            out_npz = sample_dir / f"{patch_id}.npz"
+            np.savez_compressed(
+                out_npz,
+                patch_id=np.array(patch_id),
+                xy=xy,
+                rho2d=rho,
+                label_id=labels.astype(np.int64),
+                mask_area=areas,
+                edge_src=src.astype(np.int64),
+                edge_dst=dst.astype(np.int64),
+                edge_feat=edge_feat.astype(np.float32),
+            )
+            rows.append(
+                {
+                    "patch_id": patch_id,
+                    "sample_path": str(out_npz),
+                    "split": str(row.get("split", "train")),
+                    "n_nodes": int(xy.shape[0]),
+                    "n_edges": int(src.shape[0]),
+                    "image_path": str(resolve_image_path(str(row.get("image_path", "")))),
+                    "mask_path": str(mask_path),
+                }
+            )
+            if i < 5 or (i + 1) % 500 == 0:
+                logger.info("build patch %d/%d id=%s nodes=%d edges=%d", i + 1, len(manifest), patch_id, xy.shape[0], src.shape[0])
+        except Exception as e:
+            fail_rows.append({"patch_id": patch_id, "error": str(e)})
+
+    index_df = pd.DataFrame(rows)
+    index_path = dirs.data / "index.parquet"
+    index_df.to_parquet(index_path, index=False)
+    index_df.to_csv(dirs.data / "index.csv", index=False)
+    pd.DataFrame(fail_rows).to_csv(dirs.meta / "build_failures.csv", index=False)
+
+    if len(index_df) > 0:
+        rng = np.random.default_rng(int(cfg.get("seed", 42)))
+        n = min(smoke_n, len(index_df))
+        idx = rng.choice(len(index_df), size=n, replace=False)
+        smoke_df = index_df.iloc[np.sort(idx)].reset_index(drop=True)
+    else:
+        smoke_df = index_df.copy()
+    smoke_df.to_parquet(dirs.data / "index_smoke.parquet", index=False)
+    smoke_df.to_csv(dirs.data / "index_smoke.csv", index=False)
+
+    summary = {
+        "run_id": run_id,
+        "run_root": str(run_root),
+        "n_total": int(len(manifest)),
+        "n_success": int(len(index_df)),
+        "n_failed": int(len(fail_rows)),
+        "n_smoke": int(len(smoke_df)),
+        "index_path": str(index_path),
+        "elapsed_s": round(time.perf_counter() - t0, 3),
+        "skipped_build": False,
+    }
+    (dirs.meta / "build_summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    logger.info("build-ellipsoid-data done success=%d failed=%d smoke=%d", len(index_df), len(fail_rows), len(smoke_df))
+    return summary

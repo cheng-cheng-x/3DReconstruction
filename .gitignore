@@ -1,0 +1,26 @@
+# Python cache/build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+build/
+dist/
+*.egg-info/
+
+# Notebooks and editor state
+.ipynb_checkpoints/
+.vscode/
+.idea/
+
+# Runtime outputs and experiment artifacts
+*.log
+wandb/
+runs/
+outputs/
+checkpoints/
+
+# OS files
+.DS_Store
+Thumbs.db

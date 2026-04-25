@@ -1,0 +1,35 @@
+project_name: Neural3DRecon
+cancer_type: BRCA
+data_root: /export/home/bs2021/haocheng/3DReconstruction/Raw_Data/Neural3DRecon
+manifest_path: /export/home/bs2021/haocheng/3DReconstruction/Raw_Data/Neural3DRecon/BRCA_1000/meta/patch_manifest_5.csv
+seed: 42
+patch_size: 1000
+
+model:
+  hidden_dim: 64
+
+train:
+  epochs: 3
+  lr: 0.001
+  use_cuda: true
+
+loss:
+  lambda_overlap: 1.0
+  lambda_smooth: 0.001
+
+neighbor:
+  k: 8
+
+geom:
+  z_max: 40.0
+  alpha: 1.5
+  beta: 2.5
+
+segmentation:
+  backend: cellpose
+  allow_fallback: false
+  gpu: true
+  diameter: null
+  pretrained_model: cpsam
+
+output_root: /export/home/bs2021/haocheng/3DReconstruction/Result/Neural3DRecon

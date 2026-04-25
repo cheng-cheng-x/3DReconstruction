@@ -1,0 +1,82 @@
+# BRACS RoI classification — GMM per-feature encoding (f2d / f2d_dummy / all only)
+
+ncr_parquet: /home/cheeng/remote_Reconstruction/Result/BRACS/analysis_ncr_v1/tables/ncr_all.parquet
+pred_index_parquet: /home/cheeng/remote_Reconstruction/Result/BRACS/roi_preprocess_tiles1000_v1/meta/model_pred_elc_irg/<RUN_ID>/pred_index_all.parquet
+
+out_root: /home/cheeng/remote_Reconstruction/Result/BRACS/downstream_roi_cls_gmm_v1
+
+directions_2d: 36
+diag_eps: 1.0e-3
+num_workers: 32
+
+label_7_order: [N, PB, UDH, FEA, ADH, DCIS, IC]
+label_3_order: [Benign, Atypical, Malignant]
+
+# GMM + dummy projection
+gmm:
+  n_components: 3
+  min_samples_per_roi_feature: 10
+  gmm_seed: 0
+  reg_covar: 1.0e-6
+  n_init: 10
+
+gmm_dummy:
+  rp_seed: 0
+  dummy_transform: asinh  # asinh | identity
+
+lr:
+  C_grid: [0.001, 0.003, 0.01, 0.1, 1.0, 10.0]
+  max_iter: 4000
+
+linsvm:
+  C_grid: [0.01, 0.1, 1.0, 10.0]
+  max_iter: 5000
+
+rbfsvm:
+  C_grid: [0.5, 1.0, 5.0]
+  gamma_grid: [scale, 0.01]
+  enable_features: [f2d, f2d_dummy, all]
+
+knn:
+  k_grid: [5, 15, 31]
+
+rf:
+  n_estimators: 500
+  max_depth_grid: [null, 16]
+
+hgbdt:
+  learning_rate_grid: [0.05, 0.1]
+  max_depth_grid: [null, 6]
+  max_iter: 500
+  early_stopping: true
+
+mlp:
+  hidden: [64, 32]
+  dropout: 0.3
+  lr: 0.001
+  weight_decay: 0.0001
+  max_epochs: 30
+  batch_size: 4096
+  patience: 5
+
+models:
+  enabled: [lr, linsvm, rbfsvm, knn, rf, hgbdt, mlp]
+  include_gbdt: false
+  include_mlp: true
+  include_sanity_nc_ratio: false
+
+eval:
+  permutation_importance:
+    models: []
+    n_repeats: 20
+    n_jobs: 8
+    feature: all
+  significance:
+    models: [lr, linsvm, rbfsvm, knn, rf, hgbdt, mlp]
+    n_bootstrap: 1000
+    compare_pairs:
+      - [all, f2d]
+      - [all, f2d_dummy]
+      - [f2d_dummy, f2d]
+
+seeds: [0]

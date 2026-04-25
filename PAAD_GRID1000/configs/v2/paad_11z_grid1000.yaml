@@ -1,0 +1,46 @@
+project_name: PAAD_GRID1000
+cancer_type: PAAD
+seed: 42
+patch_size: 1000
+
+patchify:
+  source_dir: /export/home/bs2021/haocheng/3DReconstruction/Raw_Data/TCGA_slide/slide/PAAD
+  output_root: /export/home/bs2021/haocheng/3DReconstruction/Raw_Data/PAAD_GRID1000/PAAD_11Z_L0_GRID1000_NOOVERLAP
+  patch_size: 1000
+  target_slides: 0
+  svs_level: 0
+  tissue_threshold: 0.6
+  white_threshold: 0.35
+  thumbnail_max_side: 2048
+  split_ratio_train: 0.8
+  sampling:
+    mode: grid_nonoverlap
+  parallel:
+    enabled: true
+    num_workers: 8
+    chunk_size: 128
+  qc:
+    thumbnail_prescreen: false
+  slide_filter:
+    sample_type_in: ["11"]
+
+manifest_path: /export/home/bs2021/haocheng/3DReconstruction/Raw_Data/PAAD_GRID1000/PAAD_11Z_L0_GRID1000_NOOVERLAP/meta/patch_manifest.csv
+
+segmentation:
+  backend: cellpose
+  allow_fallback: false
+  gpu: true
+  num_workers: 4
+  diameter: null
+  pretrained_model: cpsam
+  postperf:
+    mode: parquet_npy_fast
+    flow_dtype: float16
+    keep_flows: true
+    keep_styles: false
+    compressor: lz4
+    clevel: 1
+    queue_size: 16
+    post_workers: 2
+
+output_root: /export/home/bs2021/haocheng/3DReconstruction/Result/PAAD_GRID1000

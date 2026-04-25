@@ -1,0 +1,40 @@
+# Task: stability overlap (1000x1000 window pairs with stride=500)
+
+task_name: stability_overlap_v1
+seed: 42
+
+# Source organized dataset (read-only)
+organized_root: /export/home/bs2021/haocheng/Data/3DReconstruction/BRACS/Organized_v1
+roi_manifest_csv: meta/roi_manifest.csv
+
+# Output root (ALL generated data goes here)
+out_root: /export/home/bs2021/haocheng/3DReconstruction/Result/BRACS/stability_overlap_v1
+
+# Sampling budget (patch = one window)
+budget_patches: 1000
+
+# Overlap window settings
+window_size: 1000
+stride: 500
+margin: 50
+
+# Eligibility
+min_w_for_horizontal_pair: 1500
+min_h_for_horizontal_pair: 1000
+min_w_for_vertical_pair: 1000
+min_h_for_vertical_pair: 1500
+
+# Window tiling / image io
+max_image_pixels: 300000000
+png_compress_level: 1
+
+# Cellpose
+cellpose:
+  use_gpu: true
+  model_type: nuclei
+  pretrained_model: null
+  diameter: null
+  channels: [0, 0]
+  num_workers: 8
+  overwrite: false
+

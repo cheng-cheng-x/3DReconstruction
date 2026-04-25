@@ -1,0 +1,38 @@
+stability_match:
+  out_root: /export/home/bs2021/haocheng/3DReconstruction/Result/BRACS/stability_multiscale_v1
+  output_dir: /export/home/bs2021/haocheng/3DReconstruction/Result/BRACS/stability_multiscale_v1/Evaluation_multiscale_split_v1/500vs1000
+  comparisons: ["500vs1000"]
+  graph_index_parquet: /export/home/bs2021/haocheng/3DReconstruction/Result/BRACS/stability_multiscale_v1/meta/build_graph_windows/<RUN_ID>/graph_windows_index_all.parquet
+  windows_manifest_parquet: /export/home/bs2021/haocheng/3DReconstruction/Result/BRACS/stability_multiscale_v1/meta/windows_manifest.parquet
+  inset_px: 5
+  tol_center_px: 5.0
+  tol_area_rel: 0.30
+  num_workers: 16
+
+stability_metrics:
+  out_root: /export/home/bs2021/haocheng/3DReconstruction/Result/BRACS/stability_multiscale_v1
+  output_dir: /export/home/bs2021/haocheng/3DReconstruction/Result/BRACS/stability_multiscale_v1/Evaluation_multiscale_split_v1/500vs1000
+  graph_index_parquet: /export/home/bs2021/haocheng/3DReconstruction/Result/BRACS/stability_multiscale_v1/meta/build_graph_windows/<RUN_ID>/graph_windows_index_all.parquet
+  pred_index_parquet: /export/home/bs2021/haocheng/3DReconstruction/Result/BRACS/stability_multiscale_v1/meta/model_pred_elc_irg_windows/<RUN_ID>/pred_index_all.parquet
+  matches_parquet: /export/home/bs2021/haocheng/3DReconstruction/Result/BRACS/stability_multiscale_v1/Evaluation_multiscale_split_v1/500vs1000/matches.parquet
+  diag_eps: 1.0e-3
+  ncr_definition: strict
+  drop_degenerate: true
+  num_workers: 16
+
+stability_report:
+  out_root: /export/home/bs2021/haocheng/3DReconstruction/Result/BRACS/stability_multiscale_v1
+  output_dir: /export/home/bs2021/haocheng/3DReconstruction/Result/BRACS/stability_multiscale_v1/Evaluation_multiscale_split_v1/500vs1000
+  per_cell_parquet: /export/home/bs2021/haocheng/3DReconstruction/Result/BRACS/stability_multiscale_v1/Evaluation_multiscale_split_v1/500vs1000/per_cell_metrics.parquet
+  per_pair_parquet: /export/home/bs2021/haocheng/3DReconstruction/Result/BRACS/stability_multiscale_v1/Evaluation_multiscale_split_v1/500vs1000/per_pair_metrics.parquet
+  n_boot: 5000
+  seed: 0
+
+stability_qualitative:
+  out_root: /export/home/bs2021/haocheng/3DReconstruction/Result/BRACS/stability_multiscale_v1
+  output_dir: /export/home/bs2021/haocheng/3DReconstruction/Result/BRACS/stability_multiscale_v1/Evaluation_multiscale_split_v1/500vs1000
+  n_examples: 5
+  seed: 11
+  inset_px: 5
+  overlay_alpha: 0.5
+

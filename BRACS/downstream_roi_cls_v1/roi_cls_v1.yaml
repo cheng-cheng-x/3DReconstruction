@@ -1,0 +1,47 @@
+# BRACS RoI classification: 2D vs 3D predicate features (v1)
+
+ncr_parquet: /home/cheeng/remote_Reconstruction/Result/BRACS/analysis_ncr_v1/tables/ncr_all.parquet
+
+# Same convention as analysis_ncr: auto-pick newest run if <RUN_ID> present
+pred_index_parquet: /home/cheeng/remote_Reconstruction/Result/BRACS/roi_preprocess_tiles1000_v1/meta/model_pred_elc_irg/<RUN_ID>/pred_index_all.parquet
+
+out_root: /home/cheeng/remote_Reconstruction/Result/BRACS/downstream_roi_cls_v1
+
+directions_2d: 36
+# Must match analysis_ncr/configs/ncr_v1.yaml for consistent Q reconstruction.
+diag_eps: 1.0e-3
+num_workers: 32
+
+# RoI = first three segments of patch_id: split / class_dir / roi_id
+label_7_order: [N, PB, UDH, FEA, ADH, DCIS, IC]
+label_3_order: [Benign, Atypical, Malignant]
+
+lr:
+  C_grid: [0.01, 0.1, 1.0, 10.0]
+  max_iter: 4000
+
+gbdt:
+  n_estimators_grid: [200, 500]
+  max_depth_grid: [-1, 6]
+  learning_rate: 0.05
+  num_leaves: 63
+  subsample: 0.9
+  colsample_bytree: 0.9
+  # auto: try GPU then fall back to CPU
+  device: auto
+
+mlp:
+  hidden: [256, 128]
+  dropout: 0.3
+  lr: 0.001
+  weight_decay: 0.0001
+  max_epochs: 30
+  batch_size: 4096
+  patience: 5
+
+models:
+  include_gbdt: true
+  include_mlp: true
+  include_sanity_nc_ratio: true
+
+seeds: [0, 1, 2]

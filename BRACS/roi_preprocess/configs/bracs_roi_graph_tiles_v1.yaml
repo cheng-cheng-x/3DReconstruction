@@ -1,0 +1,16 @@
+# 读取 Result/.../meta/cellpose_tiles_index_shard*of*.parquet 合并后按 shard 建图
+# 输出: Graph/samples/<split>/<class_dir>/<roi_id>/*.npz
+# 多机分片时设同一 log_run_id（--log-run-id 或本字段），则：
+#   日志: logs/build_graph_tiles/<log_run_id>/
+#   索引: meta/build_graph_tiles/<log_run_id>/
+build_graph_tiles:
+  out_root: /export/home/bs2021/haocheng/3DReconstruction/Result/BRACS/roi_preprocess_tiles1000_v1
+  graph_k: 8
+  directions_2d: 36
+  ref_patch_size: 1000.0
+  overwrite: false
+  use_meta_subdir: true
+  # log_run_id: 仅当不用 CLI 传参时可在此填默认；推荐启动时用 --log-run-id
+  # log_run_id: my_run_id
+  # max_items: 100  # 调试
+  # max_items: null

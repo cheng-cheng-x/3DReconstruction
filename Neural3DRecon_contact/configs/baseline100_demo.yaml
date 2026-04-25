@@ -1,0 +1,34 @@
+project_name: Neural3DRecon
+cancer_type: BRCA
+data_root: /home/cheeng/remote_Reconstruction/Data/Neural3DRecon/demo
+manifest_path: /home/cheeng/remote_Reconstruction/Data/Neural3DRecon/demo/manifests/baseline100_manifest.csv
+seed: 42
+patch_size: 256
+
+model:
+  hidden_dim: 64
+
+train:
+  epochs: 8
+  lr: 0.001
+  use_cuda: false
+
+loss:
+  lambda_overlap: 1.0
+  lambda_smooth: 0.001
+
+neighbor:
+  k: 8
+
+geom:
+  z_max: 40.0
+  alpha: 1.5
+  beta: 2.5
+
+segmentation:
+  backend: simple
+  allow_fallback: true
+  gpu: false
+  diameter: null
+
+output_root: /home/cheeng/remote_Reconstruction/Result/Neural3DRecon

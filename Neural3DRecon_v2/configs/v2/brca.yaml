@@ -1,0 +1,38 @@
+project_name: Neural3DRecon_v2
+cancer_type: BRCA
+seed: 42
+patch_size: 1000
+
+patchify:
+  source_dir: /data1/TumorGroup/DATA/public_database/TCGA/slide/BRCA
+  output_root: /export/home/bs2021/haocheng/3DReconstruction/Raw_Data/Neural3DRecon_v2/BRCA_SVSALL_L0_20x1000
+  patch_size: 1000
+  target_slides: 1132
+  n_per_slide: 20
+  svs_level: 0
+  tissue_threshold: 0.6
+  white_threshold: 0.35
+  thumbnail_max_side: 2048
+  max_trials_per_slide: 600
+  split_ratio_train: 0.8
+
+manifest_path: /export/home/bs2021/haocheng/3DReconstruction/Raw_Data/Neural3DRecon_v2/BRCA_SVSALL_L0_20x1000/meta/patch_manifest.csv
+
+segmentation:
+  backend: cellpose
+  allow_fallback: false
+  gpu: true
+  num_workers: 4
+  diameter: null
+  pretrained_model: cpsam
+  postperf:
+    mode: parquet_npy_fast
+    flow_dtype: float16
+    keep_flows: true
+    keep_styles: false
+    compressor: lz4
+    clevel: 1
+    queue_size: 16
+    post_workers: 2
+
+output_root: /export/home/bs2021/haocheng/3DReconstruction/Result/Neural3DRecon_v2
